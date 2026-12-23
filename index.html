@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Stock Advisor</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--muted:#91a0b8;--line:#26354d;--green:#35d39a;--red:#ff6b75;--blue:#7aa7ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0b1220,#101a2c);color:#edf3ff;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(84px + env(safe-area-inset-bottom))}
+header{padding:20px 4px 12px;display:flex;justify-content:space-between;align-items:center}h1{font-size:24px;margin:0;letter-spacing:-.5px}.sub{color:var(--muted);font-size:12px;margin-top:4px}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 10px;color:#c4d2e9;font-size:11px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0d1728f2;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:5px}nav button.active{color:var(--green)}nav span{display:block;font-size:19px;margin-bottom:3px}
+section{display:none}section.active{display:block}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted)}.small{font-size:12px}.big{font-size:28px;font-weight:750;letter-spacing:-1px}.positive{color:var(--green)}.negative{color:var(--red)}
+h2{font-size:17px;margin:3px 0 12px}h3{font-size:14px;margin:0 0 7px}
+input,select,textarea{width:100%;background:#0b1526;border:1px solid var(--line);color:#fff;border-radius:11px;padding:13px;font-size:15px;outline:none}label{display:block;color:#b9c7dc;font-size:12px;margin:12px 0 6px}
+button.primary{width:100%;border:0;border-radius:12px;background:var(--green);color:#062016;font-weight:750;padding:14px;margin-top:12px;font-size:15px}
+button.secondary{border:1px solid var(--line);background:#17243a;color:#e8f0ff;border-radius:10px;padding:10px 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#0c1728;border-radius:12px;padding:12px}.metric b{font-size:18px;display:block;margin-top:5px}
+.tag{font-size:11px;border-radius:99px;padding:5px 8px;background:#20344a;color:#bcd0eb}.signal{font-weight:800;font-size:18px}.bar{height:7px;border-radius:10px;background:#26354d;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--blue)}
+ul{padding-left:18px;color:#c8d5e8;line-height:1.5}.notice{background:#332b17;border:1px solid #66552a;color:#f4d995;border-radius:12px;padding:12px;font-size:12px;line-height:1.45;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:10px 4px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:500}
+.empty{padding:25px 12px;text-align:center;color:var(--muted)}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><div><h1>Stock Advisor</h1><div class="sub">Your personal market research workspace</div></div><div class="pill">NSE / BSE • MVP</div></header>
+
+<section id="home" class="active">
+ <div class="card"><div class="row"><div><div class="muted small">WELCOME BACK</div><h2 style="margin:5px 0">Make informed decisions.</h2></div><span class="tag">Research mode</span></div><p class="muted small">Analyse a stock using historical prices, technical indicators and a transparent rule-based scoring model.</p></div>
+ <div class="grid">
+  <div class="metric"><span class="muted small">Watchlist</span><b id="watchCount">0 stocks</b></div>
+  <div class="metric"><span class="muted small">Portfolio positions</span><b id="holdingCount">0</b></div>
+ </div>
+ <div class="card"><h2>Quick analysis</h2><label>Stock symbol</label><input id="quickSymbol" placeholder="e.g. RELIANCE or TCS" autocapitalize="characters"><button class="primary" onclick="quickAnalyse()">Analyse stock</button></div>
+ <div class="card"><h2>Important</h2><p class="muted small">This first version uses data you enter or import. It does not claim to have live NSE prices. Add a CSV of daily historical prices to get real technical analysis.</p></div>
+</section>
+
+<section id="analyse">
+ <div class="card"><h2>Stock analysis</h2><label>Symbol / company</label><input id="symbol" placeholder="e.g. INFY" autocapitalize="characters">
+ <label>Current market price (₹)</label><input id="price" type="number" min="0" step="0.01" placeholder="Enter latest verified price">
+ <label>Historical daily data (CSV)</label><input id="csvFile" type="file" accept=".csv,text/csv">
+ <p class="muted small">CSV columns: Date,Close (optional columns: Open,High,Low,Volume). Use at least 30 daily rows, oldest first.</p>
+ <button class="primary" onclick="analyse()">Run analysis</button>
+ <div id="analysisResult"></div></div>
+</section>
+
+<section id="watchlist">
+ <div class="card"><h2>Watchlist</h2><label>Add symbol</label><div class="row"><input id="watchInput" placeholder="e.g. HDFCBANK" autocapitalize="characters"><button class="secondary" onclick="addWatch()">Add</button></div><div id="watchRows" class="empty">No stocks added yet.</div></div>
+</section>
+
+<section id="portfolio">
+ <div class="card"><h2>Portfolio tracker</h2><p class="muted small">Record your own purchase details. Update current prices manually after verifying them with your broker.</p>
+ <label>Stock symbol</label><input id="holdSymbol" placeholder="e.g. ITC" autocapitalize="characters">
+ <div class="grid"><div><label>Quantity</label><input id="holdQty" type="number" min="1" placeholder="10"></div><div><label>Buy price (₹)</label><input id="holdBuy" type="number" min="0" step=".01" placeholder="450"></div></div>
+ <label>Latest price (₹)</label><input id="holdNow" type="number" min="0" step=".01" placeholder="Verified market price">
+ <button class="primary" onclick="addHolding()">Add holding</button><div id="holdRows"></div></div>
+</section>
+
+<section id="guide">
+ <div class="card"><h2>How to use this app</h2><ol class="muted" style="line-height:1.7;padding-left:20px"><li>Download daily historical data for an NSE/BSE stock as CSV from a source you trust.</li><li>Make sure it has Date and Close columns, oldest row first.</li><li>Open Analyse, enter symbol and latest verified price, then upload the CSV.</li><li>Review trend, RSI, moving averages, MACD approximation and risk notes.</li><li>Use the result as research, not an instruction to trade.</li></ol></div>
+ <div class="card"><h2>What the signal means</h2><p class="muted small">The score is a simple educational heuristic, not a probability of profit. It combines trend, momentum and MACD direction. It does not account for company fundamentals, news, liquidity, corporate actions, taxes or your personal risk profile.</p></div>
+ <div class="notice"><b>Risk warning:</b> No signal guarantees future returns. Verify prices and company disclosures. Do not trade solely on this app. This tool is not registered investment advice.</div>
+ <div class="card"><h2>Data privacy</h2><p class="muted small">Your watchlist and portfolio are stored locally in this browser on this device. Avoid using shared devices. No account or broker password is requested.</p><button class="secondary" onclick="exportData()">Export my data</button> <button class="secondary" onclick="clearData()">Clear local data</button></div>
+</section>
+
+<nav>
+ <button class="active" data-tab="home" onclick="tab('home',this)"><span>⌂</span>Home</button>
+ <button data-tab="analyse" onclick="tab('analyse',this)"><span>⌁</span>Analyse</button>
+ <button data-tab="watchlist" onclick="tab('watchlist',this)"><span>☆</span>Watchlist</button>
+ <button data-tab="portfolio" onclick="tab('portfolio',this)"><span>▤</span>Portfolio</button>
+ <button data-tab="guide" onclick="tab('guide',this)"><span>ⓘ</span>Guide</button>
+</nav>
+<script>
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let watch=get('sa_watch',[]), holdings=get('sa_holdings',[]);
+function save(){localStorage.setItem('sa_watch',JSON.stringify(watch));localStorage.setItem('sa_holdings',JSON.stringify(holdings));render()}
+function tab(id,btn){document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+function go(id){tab(id,document.querySelector(`nav button[data-tab="${id}"]`))}
+function quickAnalyse(){document.getElementById('symbol').value=document.getElementById('quickSymbol').value;go('analyse')}
+function addWatch(){let s=document.getElementById('watchInput').value.trim().toUpperCase();if(s&&!watch.includes(s)){watch.push(s);save()}document.getElementById('watchInput').value=''}
+function addHolding(){let s=document.getElementById('holdSymbol').value.trim().toUpperCase(),q=+document.getElementById('holdQty').value,b=+document.getElementById('holdBuy').value,n=+document.getElementById('holdNow').value;if(!s||q<=0||b<=0||n<=0){alert('Enter a symbol, quantity, buy price and verified latest price.');return}holdings.push({s,q,b,n});save();['holdSymbol','holdQty','holdBuy','holdNow'].forEach(x=>document.getElementById(x).value='')}
+function render(){document.getElementById('watchCount').textContent=watch.length+' stocks';document.getElementById('holdingCount').textContent=holdings.length;let wr=document.getElementById('watchRows');wr.className=watch.length?'':'empty';wr.innerHTML=watch.length?'<table><tr><th>SYMBOL</th><th></th></tr>'+watch.map((s,i)=>`<tr><td>${esc(s)}</td><td><button class="secondary" onclick="analyseWatch('${esc(s)}')">Analyse</button> <button class="secondary" onclick="watch.splice(${i},1);save()">×</button></td></tr>`).join('')+'</table>':'No stocks added yet.';document.getElementById('holdRows').innerHTML=holdings.length?'<h3 style="margin-top:20px">Your holdings</h3><table><tr><th>STOCK</th><th>QTY</th><th>P&L</th><th></th></tr>'+holdings.map((h,i)=>{let pnl=(h.n-h.b)*h.q;return `<tr><td>${esc(h.s)}</td><td>${h.q}</td><td class="${pnl>=0?'positive':'negative'}">${pnl>=0?'+':''}₹${pnl.toFixed(2)}</td><td><button class="secondary" onclick="holdings.splice(${i},1);save()">×</button></td></tr>`}).join('')+'</table>':'<p class="empty">No holdings recorded.</p>'}
+function analyseWatch(s){document.getElementById('symbol').value=s;go('analyse')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function sma(a,p){return a.slice(-p).reduce((x,y)=>x+y,0)/p}
+function emaSeries(a,p){let k=2/(p+1),e=a[0],out=[e];for(let i=1;i<a.length;i++){e=a[i]*k+e*(1-k);out.push(e)}return out}
+function rsi(a,p=14){if(a.length<=p)return null;let g=0,l=0;for(let i=a.length-p;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}if(l===0)return 100;return 100-100/(1+g/l)}
+function analyse(){let sym=document.getElementById('symbol').value.trim().toUpperCase(),price=+document.getElementById('price').value,file=document.getElementById('csvFile').files[0],out=document.getElementById('analysisResult');if(!sym||!file){out.innerHTML='<p class="notice">Enter a symbol and upload historical CSV data to analyse.</p>';return}let reader=new FileReader();reader.onload=()=>{try{let lines=reader.result.trim().split(/\r?\n/).map(x=>x.split(',').map(y=>y.trim().replace(/^"|"$/g,'')));let heads=lines.shift().map(x=>x.toLowerCase());let ix=heads.findIndex(x=>['close','adj close','adj_close'].includes(x));if(ix<0)throw Error('CSV needs a Close column.');let vals=lines.map(r=>Number(r[ix])).filter(x=>Number.isFinite(x)&&x>0);if(vals.length<30)throw Error('Please provide at least 30 valid daily closing prices.');let last=vals.at(-1),ma20=sma(vals,20),ma50=vals.length>=50?sma(vals,50):null,rv=rsi(vals),e12=emaSeries(vals,12),e26=emaSeries(vals,26),macd=e12.at(-1)-e26.at(-1),signal=emaSeries(e12.map((v,i)=>v-e26[i]),9).at(-1);let score=0,reasons=[];if(last>ma20){score++;reasons.push('Close is above the 20-day average (short-term trend supportive).')}else{score--;reasons.push('Close is below the 20-day average (short-term trend weak).')}if(ma50!==null){if(last>ma50){score++;reasons.push('Close is above the 50-day average.')}else{score--;reasons.push('Close is below the 50-day average.')}}if(rv!==null){if(rv>=50&&rv<=70){score++;reasons.push('RSI indicates positive momentum without being extremely overbought.')}else if(rv>70){score--;reasons.push('RSI is above 70; momentum may be overheated.')}else if(rv<40){score--;reasons.push('RSI is below 40; momentum is weak.')}else reasons.push('RSI is in a neutral range.')}if(macd>signal){score++;reasons.push('MACD is above its signal line.')}else{score--;reasons.push('MACD is below its signal line.')}let label=score>=2?'Positive setup':score<=-2?'Weak setup':'Mixed / wait';let cls=score>=2?'positive':score<=-2?'negative':'';out.innerHTML=`<div class="card"><div class="row"><div><div class="muted small">${esc(sym)} • HISTORICAL DATA</div><div class="signal ${cls}">${label}</div></div><span class="tag">Score ${score}</span></div><div class="grid" style="margin-top:13px"><div class="metric"><span class="muted small">Latest CSV close</span><b>₹${last.toFixed(2)}</b></div><div class="metric"><span class="muted small">RSI (14)</span><b>${rv===null?'N/A':rv.toFixed(1)}</b></div><div class="metric"><span class="muted small">SMA 20</span><b>₹${ma20.toFixed(2)}</b></div><div class="metric"><span class="muted small">SMA 50</span><b>${ma50===null?'Need 50 rows':'₹'+ma50.toFixed(2)}</b></div></div><h3 style="margin-top:16px">What the indicators say</h3><ul>${reasons.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><div class="notice">This is a basic rule-based technical screen, not a forecast or a buy/sell instruction. Current price field: ${price>0?'₹'+price.toFixed(2)+' (user-entered)':'not supplied'}. CSV last close may differ from current price.</div></div>`}catch(e){out.innerHTML='<p class="notice">'+esc(e.message)+'</p>'}};reader.readAsText(file)}
+function exportData(){let blob=new Blob([JSON.stringify({watch,holdings},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stock-advisor-data.json';a.click();URL.revokeObjectURL(a.href)}
+function clearData(){if(confirm('Delete locally saved watchlist and portfolio?')){watch=[];holdings=[];save()}}
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
